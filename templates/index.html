@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AMC Alumni Directory</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            color: #222;
+        }
+
+        header {
+            background: #12366b;
+            color: white;
+            padding: 25px 8%;
+        }
+
+        header h1 {
+            font-size: 30px;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 18px 8%;
+            display: flex;
+            gap: 30px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #12366b;
+            font-weight: bold;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 90px 20px;
+            background: #e2edff;
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            color: #12366b;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #12366b;
+            color: white;
+            padding: 14px 28px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 50px 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            width: 260px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .card h3 {
+            color: #12366b;
+            margin-bottom: 12px;
+        }
+
+        footer {
+            background: #12366b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AMC Alumni Directory</h1>
+    <p>AMC Engineering College</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/alumni">Alumni</a>
+    <a href="/login">Login</a>
+    <a href="/register">Register</a>
+     <a href="/admin">AMCEC Admin</a>
+     <a href="/announcements">Announcements</a>
+</nav>
+
+<section class="hero">
+    <h2>Connecting Alumni, Building Futures</h2>
+
+    <p>
+        Welcome to AMC Engineering College
+        Alumni Contact and Placement Management System.
+    </p>
+
+    <a href="/register" class="btn">
+        Join Alumni Network
+    </a>
+</section>
+
+<section class="features" id="alumni">
+
+    <a href="/alumni" style="text-decoration:none; color:inherit;">
+
+    <div class="card">
+        <h3>Alumni Network</h3>
+
+        <p>Connect with AMC graduates.</p>
+
+        <br>
+
+        <strong style="color:#12366b;">
+            Explore Alumni →
+        </strong>
+    </div>
+
+</a>
+
+    <a href="/placements" style="text-decoration:none; color:inherit;">
+
+    <div class="card">
+        <h3>Career Opportunities</h3>
+
+        <p>Explore jobs and placement opportunities.</p>
+
+        <br>
+
+        <strong style="color:#12366b;">
+            Explore Opportunities →
+        </strong>
+    </div>
+
+</a>
+
+    <a href="/events" style="text-decoration:none; color:inherit;">
+
+    <div class="card">
+        <h3>Events</h3>
+        <p>Stay updated with alumni events.</p>
+        <br>
+        <strong style="color:#12366b;">Explore Events →</strong>
+    </div>
+
+</a>
+
+</section>
+
+<footer>
+    <p>© 2026 AMC Engineering College Alumni Directory</p>
+</footer>
+
+</body>
+</html>

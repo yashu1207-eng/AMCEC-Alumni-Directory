@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Event - AMCEC</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f6fc;
+            padding: 30px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background: #12366b;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Edit Event</h2>
+
+    <form method="POST">
+
+        <input type="text" name="title"
+               value="{{ event['title'] }}" required>
+
+        <textarea name="description"
+                  required>{{ event['description'] }}</textarea>
+
+        <label>Event Date:</label>
+        <input type="date" name="event_date"
+               value="{{ event['event_date'] or '' }}">
+
+        <input type="text" name="location"
+               value="{{ event['location'] or '' }}"
+               placeholder="Event Location">
+
+        <button type="submit">Update Event</button>
+
+    </form>
+
+    <br>
+    <a href="/admin/events">Back to Manage Events</a>
+</div>
+
+</body>
+</html>

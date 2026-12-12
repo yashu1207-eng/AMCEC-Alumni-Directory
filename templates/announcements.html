@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AMCEC Announcements</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f6fc;
+            margin: 0;
+            color: #222;
+        }
+        header {
+            background: #12366b;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .announcement {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+        h2 {
+            color: #12366b;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AMCEC Announcements</h1>
+    <p>Latest News and Updates</p>
+</header>
+
+<div class="container">
+
+    <h2>Latest Announcements</h2>
+
+    {% for announcement in announcements %}
+    <div class="announcement">
+        <h2>{{ announcement['title'] }}</h2>
+        <p>{{ announcement['content'] }}</p>
+        <small>Published: {{ announcement['created_at'] }}</small>
+    </div>
+    {% else %}
+    <div class="announcement">
+        <p>No announcements available at the moment.</p>
+    </div>
+    {% endfor %}
+
+    <br>
+    <a href="/">Back to Home</a>
+
+</div>
+</body>
+</html>

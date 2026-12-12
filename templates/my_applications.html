@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Application Status</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            padding: 25px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b68;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #173b68;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f4f8;
+        }
+
+        .back {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #173b68;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>My Application Status</h2>
+
+<div class="container">
+
+    <a class="back" href="/alumni">Back to Alumni Directory</a>
+
+    <table>
+
+        <tr>
+            <th>Company</th>
+            <th>Job Role</th>
+            <th>Location</th>
+            <th>Applied Date</th>
+            <th>Application Status</th>
+        </tr>
+
+        {% for application in my_application_list %}
+
+        <tr>
+            <td>{{ application.company }}</td>
+            <td>{{ application.job_role }}</td>
+            <td>{{ application.location }}</td>
+            <td>{{ application.applied_at }}</td>
+            <td>{{ application.status }}</td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="5">You have not applied for any placements yet.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+</body>
+</html>

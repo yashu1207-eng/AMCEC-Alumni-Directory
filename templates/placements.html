@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AMCEC Alumni Placement Portal</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b68;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px #ccc;
+        }
+
+        .card h3 {
+            color: #173b68;
+        }
+
+        .apply {
+            padding: 11px 18px;
+            background: #218838;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #173b68;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>AMCEC Alumni Placement Portal</h2>
+
+    <a class="back" href="/alumni">
+        Back to Alumni Directory
+    </a>
+
+    {% for placement in placement_list %}
+
+    <div class="card">
+
+        <h3>{{ placement.company }}</h3>
+
+        <p><strong>Job Role:</strong>
+            {{ placement.job_role }}</p>
+
+        <p><strong>Location:</strong>
+            {{ placement.location }}</p>
+
+        <p><strong>Salary:</strong>
+            {{ placement.salary }}</p>
+
+        <p><strong>Eligibility:</strong>
+            {{ placement.eligibility }}</p>
+
+        <p><strong>Description:</strong>
+            {{ placement.description }}</p>
+
+        <form method="POST"
+              action="/apply/{{ placement.id }}">
+
+            <button class="apply" type="submit">
+                Apply Now
+            </button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <div class="card">
+        <p>No placement opportunities available currently.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

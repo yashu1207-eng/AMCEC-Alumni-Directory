@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Application Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            padding: 25px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b68;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #173b68;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f4f8;
+        }
+
+        a {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #173b68;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background: #218838;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        select {
+            padding: 8px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Placement Applications</h2>
+
+<div class="container">
+
+    <a href="/admin/dashboard">Back to Dashboard</a>
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Alumni Name</th>
+            <th>USN</th>
+            <th>Email</th>
+            <th>Company</th>
+            <th>Job Role</th>
+            <th>Applied Date</th>
+            <th>Status</th>
+            <th>Update</th>
+        </tr>
+
+        {% for application in applications %}
+
+        <tr>
+            <td>{{ application.id }}</td>
+            <td>{{ application.fullname }}</td>
+            <td>{{ application.usn }}</td>
+            <td>{{ application.email }}</td>
+            <td>{{ application.company }}</td>
+            <td>{{ application.job_role }}</td>
+            <td>{{ application.applied_at }}</td>
+            <td>{{ application.status }}</td>
+
+            <td>
+                <form method="POST"
+                      action="/admin/update_status/{{ application.id }}">
+
+                    <select name="status" required>
+                        <option value="Applied"
+                        {% if application.status == 'Applied' %}selected{% endif %}>
+                            Applied
+                        </option>
+
+                        <option value="Shortlisted"
+                        {% if application.status == 'Shortlisted' %}selected{% endif %}>
+                            Shortlisted
+                        </option>
+
+                        <option value="Rejected"
+                        {% if application.status == 'Rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                        <option value="Selected"
+                        {% if application.status == 'Selected' %}selected{% endif %}>
+                            Selected
+                        </option>
+                    </select>
+
+                    <button type="submit">Update</button>
+
+                </form>
+            </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="9">No applications received yet.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+</body>
+</html>

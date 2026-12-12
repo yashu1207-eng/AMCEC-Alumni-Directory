@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Alumni Registration</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eaf2ff;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #12366b;
+            text-align: center;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #12366b;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Alumni Registration</h2>
+
+    <form action="/register" method="POST">
+
+        <input type="text" name="fullname"
+        placeholder="Full Name" required>
+
+        <input type="text" name="usn"
+        placeholder="USN" required>
+
+        <select name="branch" required>
+            <option value="">Select Branch</option>
+            <option value="ECE">ECE</option>
+            <option value="CSE">CSE</option>
+            <option value="ISE">ISE</option>
+            <option value="Mechanical">Mechanical</option>
+            <option value="Civil">Civil</option>
+        </select>
+
+        <input type="number" name="graduation_year"
+        placeholder="Graduation Year" required>
+
+        <input type="email" name="email"
+        placeholder="Email Address" required>
+
+        <input type="tel" name="phone"
+        placeholder="Phone Number" required>
+
+        <input type="text" name="company"
+        placeholder="Current Company">
+
+        <input type="text" name="position"
+        placeholder="Job Position">
+
+        <input type="password" name="password"
+        placeholder="Create Password" required>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

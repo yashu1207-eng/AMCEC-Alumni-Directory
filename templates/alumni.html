@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AMCEC Alumni Directory</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b68;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        input {
+            padding: 11px;
+            width: 250px;
+            max-width: 90%;
+            margin: 5px;
+        }
+
+        button, .link-button {
+            padding: 11px 16px;
+            background: #173b68;
+            color: white;
+            border: none;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .placement {
+            background: #218838;
+        }
+
+        .logout {
+            background: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 750px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #173b68;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f4f8;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>AMCEC Alumni Directory</h2>
+
+<div class="container">
+
+    <h3>Welcome, {{ session['user_name'] }}</h3>
+
+    <form method="GET" action="/alumni">
+        <input
+            type="text"
+            name="search"
+            placeholder="Search alumni..."
+            value="{{ request.args.get('search', '') }}"
+        >
+
+        <button type="submit">Search</button>
+    </form>
+
+    <a class="link-button placement" href="/placements">
+        Placement Portal
+    </a>
+
+    <a class="link-button " href="/my_applications">
+        My Applications
+    </a>
+
+    <a class="link-button logout" href="/logout">
+        Logout
+    </a>
+
+    <h3>Registered Alumni Details</h3>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>USN</th>
+            <th>Branch</th>
+            <th>Graduation Year</th>
+            <th>Email</th>
+            <th>Company</th>
+            <th>Position</th>
+        </tr>
+
+        {% for alumni in alumni_list %}
+        <tr>
+            <td>{{ alumni.fullname }}</td>
+            <td>{{ alumni.usn }}</td>
+            <td>{{ alumni.branch }}</td>
+            <td>{{ alumni.graduation_year }}</td>
+            <td>{{ alumni.email }}</td>
+            <td>{{ alumni.company }}</td>
+            <td>{{ alumni.position }}</td>
+        </tr>
+
+        {% else %}
+        <tr>
+            <td colspan="7">No alumni records found.</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</div>
+
+</body>
+</html>

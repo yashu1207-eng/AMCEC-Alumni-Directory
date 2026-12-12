@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Announcement - AMCEC</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f6fc;
+            padding: 30px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background: #12366b;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Edit Announcement</h2>
+
+    <form method="POST">
+
+        <input type="text" name="title"
+               value="{{ announcement['title'] }}" required>
+
+        <textarea name="content" rows="6"
+                  required>{{ announcement['content'] }}</textarea>
+
+        <button type="submit">Update Announcement</button>
+
+    </form>
+
+    <br>
+    <a href="/admin/announcements">Back to Announcements</a>
+</div>
+
+</body>
+</html>

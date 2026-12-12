@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Placement - AMCEC</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d3557;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Placement</h1>
+
+    <form method="POST">
+
+        <label>Company Name</label>
+        <input type="text" name="company"
+               value="{{ placement['company'] }}" required>
+
+        <label>Job Role</label>
+        <input type="text" name="job_role"
+               value="{{ placement['job_role'] }}" required>
+
+        <label>Location</label>
+        <input type="text" name="location"
+               value="{{ placement['location'] }}" required>
+
+        <label>Salary</label>
+        <input type="text" name="salary"
+               value="{{ placement['salary'] }}" required>
+
+        <label>Eligibility</label>
+        <input type="text" name="eligibility"
+               value="{{ placement['eligibility'] }}" required>
+
+        <label>Description</label>
+        <textarea name="description" rows="5" required>{{ placement['description'] }}</textarea>
+
+        <button type="submit">Update Placement</button>
+
+    </form>
+
+    <p><a href="/admin/placements">Back to Placements</a></p>
+
+</div>
+
+</body>
+</html>

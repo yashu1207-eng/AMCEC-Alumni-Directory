@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Alumni Details - AMCEC</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 400px;
+            max-width: 90%;
+            margin: 20px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #003366;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            display: block;
+            margin-top: 15px;
+            color: #003366;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Edit Alumni Details</h2>
+
+    <form method="POST">
+
+        <input type="text" name="fullname"
+               value="{{ alumni.fullname }}" placeholder="Full Name" required>
+
+        <input type="text" name="usn"
+               value="{{ alumni.usn }}" placeholder="USN" required>
+
+        <input type="text" name="branch"
+               value="{{ alumni.branch }}" placeholder="Branch" required>
+
+        <input type="number" name="graduation_year"
+               value="{{ alumni.graduation_year }}" placeholder="Graduation Year" required>
+
+        <input type="email" name="email"
+               value="{{ alumni.email }}" placeholder="Email" required>
+
+        <input type="text" name="phone"
+               value="{{ alumni.phone }}" placeholder="Phone" required>
+
+        <input type="text" name="company"
+               value="{{ alumni.company or '' }}" placeholder="Company">
+
+        <input type="text" name="position"
+               value="{{ alumni.position or '' }}" placeholder="Position">
+
+        <button type="submit">Update Details</button>
+
+    </form>
+
+    <a href="/admin/dashboard">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
