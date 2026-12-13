@@ -1,16 +1,22 @@
 from flask import Flask, render_template, request, redirect, session
 from werkzeug.security import generate_password_hash, check_password_hash
-import sqlite3
+import os
+from dotenv import load_dotenv
+import psycopg2
+from psycopg2.extras import DictCursor
+
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = 'amc_alumni_secret_key'
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-change-this-key')
 
 
 # DATABASE CONNECTION
 def get_db():
-    conn = sqlite3.connect('alumni.db')
-    conn.row_factory = sqlite3.Row
-    return conn
+    database_url = os.environ.get('DATABASE_URL')
+    if not database_url:
+        raise RuntimeError('DATABASE_URL is not set. Add it to your .env file or hosting environment.')
+    return psycopg2.connect(database_url, cursor_factory=DictCursor)
 
 
 # CREATE DATABASE TABLES
@@ -20,7 +26,7 @@ def init_db():
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS alumni (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             fullname TEXT NOT NULL,
             usn TEXT NOT NULL,
             branch TEXT NOT NULL,
@@ -33,14 +39,11 @@ def init_db():
         )
     ''')
 
-    try:
-        cursor.execute("ALTER TABLE alumni ADD COLUMN password TEXT")
-    except sqlite3.OperationalError:
-        pass
+    cursor.execute("ALTER TABLE alumni ADD COLUMN IF NOT EXISTS password TEXT")
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS placements (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             company TEXT NOT NULL,
             job_role TEXT NOT NULL,
             location TEXT NOT NULL,
@@ -53,7 +56,7 @@ def init_db():
     # APPLICATIONS TABLE
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS applications (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             alumni_id INTEGER NOT NULL,
             placement_id INTEGER NOT NULL,
             applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -63,7 +66,7 @@ def init_db():
     ''')
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS events (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         title TEXT NOT NULL,
         description TEXT NOT NULL,
         event_date TEXT,
@@ -73,7 +76,7 @@ def init_db():
 
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS announcements (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         title TEXT NOT NULL,
         content TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -112,7 +115,7 @@ def register():
             INSERT INTO alumni
             (fullname, usn, branch, graduation_year,
              email, phone, company, position, password)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         ''', (
             fullname, usn, branch, graduation_year,
             email, phone, company, position, hashed_password
@@ -137,7 +140,7 @@ def login():
         cursor = conn.cursor()
 
         cursor.execute(
-            'SELECT * FROM alumni WHERE email = ?', (email,)
+            'SELECT * FROM alumni WHERE email = %s', (email,)
         )
         user = cursor.fetchone()
 
@@ -168,10 +171,10 @@ def alumni():
 
     cursor.execute('''
         SELECT * FROM alumni
-        WHERE fullname LIKE ?
-        OR usn LIKE ?
-        OR branch LIKE ?
-        OR company LIKE ?
+        WHERE fullname LIKE %s
+        OR usn LIKE %s
+        OR branch LIKE %s
+        OR company LIKE %s
     ''', tuple(['%' + search + '%'] * 4))
 
     alumni_list = cursor.fetchall()
@@ -248,14 +251,14 @@ def admin_dashboard():
 # ADMIN LOGOUT
 @app.route('/admin/logout')
 def admin_logout():
-    session.pop('admin_logged_in', None)
+    session.pop('admin', None)
     return redirect('/admin')
 
 
 # EDIT ALUMNI
 @app.route('/admin/edit/<int:id>', methods=['GET', 'POST'])
 def edit_alumni(id):
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     conn = get_db()
@@ -264,10 +267,10 @@ def edit_alumni(id):
     if request.method == 'POST':
         cursor.execute('''
             UPDATE alumni
-            SET fullname=?, usn=?, branch=?,
-                graduation_year=?, email=?, phone=?,
-                company=?, position=?
-            WHERE id=?
+            SET fullname=%s, usn=%s, branch=%s,
+                graduation_year=%s, email=%s, phone=%s,
+                company=%s, position=%s
+            WHERE id=%s
         ''', (
             request.form['fullname'],
             request.form['usn'],
@@ -286,7 +289,7 @@ def edit_alumni(id):
         return redirect('/admin/dashboard')
 
     cursor.execute(
-        'SELECT * FROM alumni WHERE id=?', (id,)
+        'SELECT * FROM alumni WHERE id=%s', (id,)
     )
     alumni = cursor.fetchone()
 
@@ -304,14 +307,14 @@ def edit_alumni(id):
 # DELETE ALUMNI
 @app.route('/admin/delete/<int:id>', methods=['POST'])
 def delete_alumni(id):
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute(
-        'DELETE FROM alumni WHERE id=?', (id,)
+        'DELETE FROM alumni WHERE id=%s', (id,)
     )
 
     conn.commit()
@@ -323,7 +326,7 @@ def delete_alumni(id):
 # ADD PLACEMENT
 @app.route('/admin/add_placement', methods=['GET', 'POST'])
 def add_placement():
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     if request.method == 'POST':
@@ -341,7 +344,7 @@ def add_placement():
             INSERT INTO placements
             (company, job_role, location, salary,
              eligibility, description)
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s)
         ''', (
             company, job_role, location,
             salary, eligibility, description
@@ -358,7 +361,7 @@ def add_placement():
 # VIEW PLACEMENTS - ADMIN
 @app.route('/admin/placements')
 def admin_placements():
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     conn = get_db()
@@ -377,7 +380,7 @@ def admin_placements():
     )
 @app.route('/admin/edit_placement/<int:placement_id>', methods=['GET', 'POST'])
 def edit_placement(placement_id):
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     conn = get_db()
@@ -393,13 +396,13 @@ def edit_placement(placement_id):
 
         cursor.execute('''
             UPDATE placements
-            SET company = ?,
-                job_role = ?,
-                location = ?,
-                salary = ?,
-                eligibility = ?,
-                description = ?
-            WHERE id = ?
+            SET company = %s,
+                job_role = %s,
+                location = %s,
+                salary = %s,
+                eligibility = %s,
+                description = %s
+            WHERE id = %s
         ''', (
             company, job_role, location,
             salary, eligibility, description,
@@ -412,7 +415,7 @@ def edit_placement(placement_id):
         return redirect('/admin/placements')
 
     cursor.execute(
-        'SELECT * FROM placements WHERE id = ?',
+        'SELECT * FROM placements WHERE id = %s',
         (placement_id,)
     )
 
@@ -429,14 +432,14 @@ def edit_placement(placement_id):
 
 @app.route('/admin/delete_placement/<int:placement_id>', methods=['POST'])
 def delete_placement(placement_id):
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute(
-        'DELETE FROM placements WHERE id = ?',
+        'DELETE FROM placements WHERE id = %s',
         (placement_id,)
     )
 
@@ -476,7 +479,7 @@ def apply_placement(placement_id):
     cursor = conn.cursor()
 
     cursor.execute(
-        'SELECT id FROM placements WHERE id=?',
+        'SELECT id FROM placements WHERE id=%s',
         (placement_id,)
     )
     placement = cursor.fetchone()
@@ -488,13 +491,14 @@ def apply_placement(placement_id):
     try:
         cursor.execute('''
             INSERT INTO applications (alumni_id, placement_id)
-            VALUES (?, ?)
+            VALUES (%s, %s)
         ''', (session['user_id'], placement_id))
 
         conn.commit()
         message = "Application submitted successfully!"
 
-    except sqlite3.IntegrityError:
+    except psycopg2.IntegrityError:
+        conn.rollback()
         message = "You have already applied for this placement."
 
     conn.close()
@@ -504,7 +508,7 @@ def apply_placement(placement_id):
 # ADMIN VIEW APPLICATIONS
 @app.route('/admin/applications')
 def admin_applications():
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     conn = get_db()
@@ -539,7 +543,7 @@ def admin_applications():
 # UPDATE APPLICATION STATUS
 @app.route('/admin/update_status/<int:application_id>', methods=['POST'])
 def update_application_status(application_id):
-    if not session.get('admin_logged_in'):
+    if not session.get('admin'):
         return redirect('/admin')
 
     status = request.form['status']
@@ -559,8 +563,8 @@ def update_application_status(application_id):
 
     cursor.execute('''
         UPDATE applications
-        SET status = ?
-        WHERE id = ?
+        SET status = %s
+        WHERE id = %s
     ''', (status, application_id))
 
     conn.commit()
@@ -588,7 +592,7 @@ def my_applications():
         FROM applications
         JOIN placements
             ON applications.placement_id = placements.id
-        WHERE applications.alumni_id = ?
+        WHERE applications.alumni_id = %s
         ORDER BY applications.id DESC
     ''', (session['user_id'],))
 
@@ -628,7 +632,7 @@ def add_event():
 
         cursor.execute('''
             INSERT INTO events (title, description, event_date, location)
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s)
         ''', (title, description, event_date, location))
 
         conn.commit()
@@ -669,8 +673,8 @@ def edit_event(event_id):
 
         cursor.execute('''
             UPDATE events
-            SET title=?, description=?, event_date=?, location=?
-            WHERE id=?
+            SET title=%s, description=%s, event_date=%s, location=%s
+            WHERE id=%s
         ''', (title, description, event_date, location, event_id))
 
         conn.commit()
@@ -678,7 +682,7 @@ def edit_event(event_id):
 
         return redirect('/admin/events')
 
-    cursor.execute('SELECT * FROM events WHERE id=?', (event_id,))
+    cursor.execute('SELECT * FROM events WHERE id=%s', (event_id,))
     event = cursor.fetchone()
 
     conn.close()
@@ -693,7 +697,7 @@ def delete_event(event_id):
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('DELETE FROM events WHERE id=?', (event_id,))
+    cursor.execute('DELETE FROM events WHERE id=%s', (event_id,))
 
     conn.commit()
     conn.close()
@@ -714,7 +718,7 @@ def add_announcement():
 
         cursor.execute('''
             INSERT INTO announcements (title, content)
-            VALUES (?, ?)
+            VALUES (%s, %s)
         ''', (title, content))
 
         conn.commit()
@@ -770,8 +774,8 @@ def edit_announcement(announcement_id):
 
         cursor.execute('''
             UPDATE announcements
-            SET title=?, content=?
-            WHERE id=?
+            SET title=%s, content=%s
+            WHERE id=%s
         ''', (title, content, announcement_id))
 
         conn.commit()
@@ -780,7 +784,7 @@ def edit_announcement(announcement_id):
         return redirect('/admin/announcements')
 
     cursor.execute(
-        'SELECT * FROM announcements WHERE id=?',
+        'SELECT * FROM announcements WHERE id=%s',
         (announcement_id,)
     )
     announcement = cursor.fetchone()
@@ -801,7 +805,7 @@ def delete_announcement(announcement_id):
     cursor = conn.cursor()
 
     cursor.execute(
-        'DELETE FROM announcements WHERE id=?',
+        'DELETE FROM announcements WHERE id=%s',
         (announcement_id,)
     )
 
@@ -810,6 +814,7 @@ def delete_announcement(announcement_id):
 
     return redirect('/admin/announcements')
 
+init_db()
+
 if __name__ == '__main__':
-    init_db()
     app.run(debug=True)
