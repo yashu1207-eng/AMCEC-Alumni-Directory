@@ -194,6 +194,7 @@ def logout():
 
 
 # ADMIN LOGIN
+
 @app.route('/admin', methods=['GET', 'POST'])
 def admin_login():
     if request.method == 'POST':
@@ -201,15 +202,16 @@ def admin_login():
         password = request.form['password'].strip()
 
         admin_username = os.environ.get('ADMIN_USERNAME')
-admin_password = os.environ.get('ADMIN_PASSWORD')
+        admin_password = os.environ.get('ADMIN_PASSWORD')
 
-if username == admin_username and password == admin_password:
+        if username == admin_username and password == admin_password:
             session['admin'] = True
             return redirect('/admin/dashboard')
 
         return "Invalid Admin Username or Password"
 
     return render_template('admin.html')
+
 
 
 # ADMIN DASHBOARD
