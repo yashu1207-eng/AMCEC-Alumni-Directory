@@ -200,7 +200,10 @@ def admin_login():
         username = request.form['username'].strip()
         password = request.form['password'].strip()
 
-        if username == 'admin' and password == 'admin123':
+        admin_username = os.environ.get('ADMIN_USERNAME')
+admin_password = os.environ.get('ADMIN_PASSWORD')
+
+if username == admin_username and password == admin_password:
             session['admin'] = True
             return redirect('/admin/dashboard')
 
